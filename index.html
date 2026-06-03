@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>接客用語クイズ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a24;
+    --accent: #ff6b6b;
+    --gold: #ffd166;
+    --green: #06d6a0;
+    --text: #f0eef6;
+    --muted: #888899;
+    --border: #2a2a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown .6s ease both;
+  }
+
+  header .label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px;
+    letter-spacing: .25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  header h1 {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 900;
+    font-size: clamp(24px, 6vw, 38px);
+    line-height: 1.2;
+  }
+
+  header h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 580px;
+    margin-bottom: 28px;
+    animation: fadeDown .7s .1s ease both;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    height: 5px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── QUIZ CARD ── */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 580px;
+    padding: 32px 28px 28px;
+    animation: fadeUp .5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+  }
+
+  .q-num {
+    font-size: 11px;
+    letter-spacing: .15em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+  }
+
+  .q-text {
+    font-size: clamp(15px, 4vw, 18px);
+    font-weight: 700;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+
+  .q-wrong {
+    display: inline-block;
+    background: rgba(255,107,107,.12);
+    border: 1px solid rgba(255,107,107,.3);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 8px 0 20px;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, transform .15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: rgba(255,209,102,.06);
+    transform: translateX(3px);
+  }
+
+  .option-btn .opt-label {
+    font-size: 11px;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: background .2s, color .2s, border-color .2s;
+  }
+
+  .option-btn:hover:not(:disabled) .opt-label {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(6,214,160,.08);
+  }
+
+  .option-btn.correct .opt-label {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--accent);
+    background: rgba(255,107,107,.08);
+  }
+
+  .option-btn.wrong .opt-label {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    display: none;
+    animation: fadeUp .3s ease both;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(6,214,160,.1);
+    border: 1px solid rgba(6,214,160,.25);
+    color: #a8f5e0;
+  }
+
+  .feedback.wrong-fb {
+    background: rgba(255,107,107,.1);
+    border: 1px solid rgba(255,107,107,.25);
+    color: #ffb3b3;
+  }
+
+  .feedback strong { font-size: 15px; }
+
+  /* ── NEXT BTN ── */
+  .next-btn {
+    display: none;
+    margin-top: 20px;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    color: #111;
+    font-weight: 900;
+    font-size: 15px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    cursor: pointer;
+    letter-spacing: .05em;
+    transition: opacity .2s, transform .15s;
+  }
+
+  .next-btn:hover { opacity: .9; transform: scale(1.01); }
+  .next-btn.show { display: block; animation: fadeUp .3s .1s ease both; }
+
+  /* ── RESULT ── */
+  .result-screen {
+    display: none;
+    text-align: center;
+    max-width: 580px;
+    width: 100%;
+    animation: fadeUp .6s ease both;
+  }
+
+  .result-screen.show { display: block; }
+
+  .result-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+  }
+
+  .result-score {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 56px;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .result-total { color: var(--muted); font-size: 18px; margin-bottom: 8px; }
+
+  .result-msg {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 16px 0 24px;
+    line-height: 1.5;
+  }
+
+  .result-breakdown {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  .result-breakdown h3 {
+    font-size: 12px;
+    letter-spacing: .15em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .breakdown-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .breakdown-item .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .breakdown-item.ok .dot { background: var(--green); }
+  .breakdown-item.ng .dot { background: var(--accent); }
+
+  .retry-btn {
+    width: 100%;
+    max-width: 300px;
+    padding: 16px;
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--gold);
+    font-weight: 900;
+    font-size: 15px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    cursor: pointer;
+    letter-spacing: .05em;
+    transition: background .2s, color .2s;
+  }
+
+  .retry-btn:hover {
+    background: var(--gold);
+    color: #111;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Staff Training Quiz</div>
+  <h1>よく言いがちな<br><span>間違った接客用語</span></h1>
+  <p>正しい言葉を選んでください</p>
+</header>
+
+<div class="progress-bar-wrap" id="progressWrap">
+  <div class="progress-meta">
+    <span id="progressText">1 / 10</span>
+    <span id="scoreText">正解 0</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="quiz-card" id="quizCard">
+  <div class="q-num" id="qNum">Q1</div>
+  <div class="q-text" id="qText"></div>
+  <div class="q-wrong" id="qWrong"></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">次の問題へ →</button>
+</div>
+
+<div class="result-screen" id="resultScreen">
+  <div class="result-icon" id="resultIcon"></div>
+  <div class="result-score" id="resultScore"></div>
+  <div class="result-total" id="resultTotal"></div>
+  <div class="result-msg" id="resultMsg"></div>
+  <div class="result-breakdown" id="resultBreakdown">
+    <h3>ANSWER REVIEW</h3>
+    <div id="breakdownList"></div>
+  </div>
+  <button class="retry-btn" onclick="restart()">もう一度チャレンジ ↺</button>
+</div>
+
+<script>
+const quizData = [
+  {
+    question: 'お客様に注文を確認するとき、どちらが正しい？',
+    wrong: '「よろしかったでしょうか？」',
+    correct: 'よろしいでしょうか？',
+    options: ['よろしかったでしょうか？', 'よろしいでしょうか？', 'よろしゅうございますか？', 'よろしいですか？'],
+    explanation: '「よろしかったでしょうか？」は過去形のため不自然です。初めての質問には「よろしいでしょうか？」が正解。ただしお客様の発言を確認する場面では「よろしかったでしょうか？」はOKです。'
+  },
+  {
+    question: 'お客様にお飲み物を運ぶとき、正しい言い方は？',
+    wrong: '「お飲み物の方、お持ちしますか？」',
+    correct: 'お飲み物をお持ちいたしますか？',
+    options: ['お飲み物の方、お持ちしますか？', 'お飲み物をお持ちいたしますか？', 'お飲み物はどうしますか？', 'お飲み物持ちますね'],
+    explanation: '「〜の方」は方向・方角を表す言葉。飲み物に使うのは不自然です。「お飲み物をお持ちいたしますか？」が正しい表現です。'
+  },
+  {
+    question: 'メニューを渡すとき、どちらが正しい？',
+    wrong: '「こちら、ひざかけになります」',
+    correct: 'こちら、ひざかけでございます',
+    options: ['こちら、ひざかけになります', 'こちら、ひざかけでございます', 'こちらひざかけです', 'これがひざかけになります'],
+    explanation: '「〜になります」は変化を表す言葉（水が氷になる）。物そのものを指すときは「〜でございます」が正解です。'
+  },
+  {
+    question: 'カット料金を伝えるとき、正しいのは？',
+    wrong: '「カット、4790円になります」',
+    correct: 'カット、4790円でございます',
+    options: ['カット、4790円になります', 'カット、4790円でございます', 'カット料金は4790円となります', 'カット4790円です'],
+    explanation: '金額はすでに確定している情報。「になります」は変化を表すため不適切です。「でございます」が正しい敬語です。'
+  },
+  {
+    question: 'お客様から1万円を受け取るとき、正しい言い方は？',
+    wrong: '「10000円からお預かりします」',
+    correct: '10000円お預かりします',
+    options: ['10000円からお預かりします', '10000円お預かりします', '1万円よりお預かりします', '10000円をお預かりします'],
+    explanation: '「〜から」は本来「10000円（をお客様から）お預かりします」を省略した誤用です。正しくは「10000円お預かりします」。'
+  },
+  {
+    question: 'お客様のお釣りを渡すとき、正しい表現は？',
+    wrong: '「先に大きい方4000円のお返しになります」',
+    correct: '先に4000円お返しいたします',
+    options: ['先に大きい方4000円のお返しになります', '先に4000円お返しいたします', '大きい方のお釣りになります', '4000円の方お返しします'],
+    explanation: '「〜の方」「〜になります」の二重誤用。シンプルに「先に4000円お返しいたします」が正解です。'
+  },
+  {
+    question: 'お会計がぴったりの場合、正しい表現は？',
+    wrong: '「4790円お預かりいたします」',
+    correct: '4790円ちょうど、いただきます',
+    options: ['4790円お預かりいたします', '4790円ちょうど、いただきます', '4790円いただいてよろしいですか？', 'ちょうどになります'],
+    explanation: '「お預かり」はお釣りを返す場合に使う言葉。ぴったりのときは「いただきます」が正解です。'
+  },
+  {
+    question: 'スタッフが休んでいることをお客様に伝える場合、正しいのは？',
+    wrong: '「恩田は○日はお休みを頂いています」',
+    correct: '恩田は○日は休みを取っております',
+    options: ['恩田は○日はお休みを頂いています', '恩田は○日は休みを取っております', '恩田は○日はご休暇です', '恩田は○日お休みをいただいております'],
+    explanation: '社内のスタッフにお客様への敬語（「頂く」）を使うのはNG。スタッフには敬語を使わず「休みを取っております」と表現します。'
+  },
+  {
+    question: 'お客様に謝るとき、正しい言い方は？',
+    wrong: '「失礼しました」',
+    correct: '申し訳ありませんでした',
+    options: ['失礼しました', '申し訳ありませんでした', 'すみませんでした', 'ごめんなさい'],
+    explanation: '「失礼しました」は軽いミスには使えますが、しっかり謝罪する場面では「申し訳ありませんでした」が正しい表現です。'
+  },
+  {
+    question: 'お客様に「わかりました」と伝えるとき、敬語として最も正しいのは？',
+    wrong: '「了解です」',
+    correct: 'かしこまりました',
+    options: ['了解です', 'わかりました', 'かしこまりました', '承知しました'],
+    explanation: '「了解です」は目上の方に使うのは不適切。「承知しました」もOKですが、接客では「かしこまりました」が最も丁寧な表現です。'
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = [];
+let shuffled = [];
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - .5);
+}
+
+function startQuiz() {
+  shuffled = shuffle(quizData);
+  current = 0;
+  score = 0;
+  answered = [];
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffled[current];
+  const total = shuffled.length;
+
+  document.getElementById('qNum').textContent = `Q${current + 1}`;
+  document.getElementById('qText').textContent = q.question;
+  document.getElementById('qWrong').textContent = q.wrong;
+  document.getElementById('progressText').textContent = `${current + 1} / ${total}`;
+  document.getElementById('scoreText').textContent = `正解 ${score}`;
+  document.getElementById('progressFill').style.width = `${(current / total) * 100}%`;
+
+  const opts = shuffle(q.options);
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span>${opt}`;
+    btn.onclick = () => handleAnswer(opt, q.correct, q.explanation);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('nextBtn').className = 'next-btn';
+
+  // card re-animation
+  const card = document.getElementById('quizCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp .4s ease both';
+}
+
+function handleAnswer(selected, correct, explanation) {
+  const btns = document.querySelectorAll('.option-btn');
+  const isCorrect = selected === correct;
+
+  btns.forEach(btn => {
+    btn.disabled = true;
+    const text = btn.textContent.slice(1).trim(); // skip label letter
+    if (text === correct) btn.classList.add('correct');
+    else if (text === selected && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = `<strong>✓ 正解！</strong><br>${explanation}`;
+  } else {
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `<strong>✗ 不正解</strong>　正解：${correct}<br><br>${explanation}`;
+  }
+
+  answered.push({ q: shuffled[current], isCorrect });
+  document.getElementById('nextBtn').className = 'next-btn show';
+  document.getElementById('scoreText').textContent = `正解 ${score}`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= shuffled.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('quizCard').style.display = 'none';
+
+  const total = shuffled.length;
+  const pct = score / total;
+  let icon, msg;
+
+  if (pct === 1)        { icon = '🏆'; msg = '満点！完璧な接客用語マスターです！'; }
+  else if (pct >= .8)   { icon = '🎉'; msg = 'すばらしい！あと少しで完璧！'; }
+  else if (pct >= .6)   { icon = '👍'; msg = '合格ライン！苦手を復習しよう。'; }
+  else if (pct >= .4)   { icon = '📖'; msg = 'もう少し練習が必要かも。一緒に覚えよう！'; }
+  else                  { icon = '💪'; msg = 'ここから伸びるだけ！何度でも挑戦しよう！'; }
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultScore').textContent = `${score}`;
+  document.getElementById('resultTotal').textContent = `/ ${total} 問正解`;
+  document.getElementById('resultMsg').textContent = msg;
+
+  const list = document.getElementById('breakdownList');
+  list.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = `breakdown-item ${a.isCorrect ? 'ok' : 'ng'}`;
+    div.innerHTML = `<div class="dot"></div><div><strong>Q${i + 1}</strong>　${a.q.wrong.replace(/「|」/g, '')} → ${a.q.correct}</div>`;
+    list.appendChild(div);
+  });
+
+  const rs = document.getElementById('resultScreen');
+  rs.className = 'result-screen show';
+}
+
+function restart() {
+  document.getElementById('quizCard').style.display = '';
+  document.getElementById('resultScreen').className = 'result-screen';
+  startQuiz();
+}
+
+startQuiz();
+</script>
+</body>
+</html>
